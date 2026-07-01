@@ -1,0 +1,14 @@
+node_modules
+src
+package.json
+package-lock.json
+vite.config.js
+.git
+.gitignore
+snippets/is-dev.liquid
+public
+*.zip
+.vite
+assets/theme-devtools.js
+snippets/theme-devtools-bridge.liquid
+package.sh
