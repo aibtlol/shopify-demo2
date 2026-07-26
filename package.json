@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "concurrently -k -p \"[{name}]\" -n \"VITE,SHOPIFY\" -c \"cyan,green\" \"npm run dev:vite\" \"npm run dev:shopify\"",
     "dev:vite": "vite",
-    "dev:shopify": "shopify theme dev",
+    "dev:shopify": "shopify theme dev --store https://dev-store-ycpdshgu.myshopify.com/",
     "build": "vite build"
   },
   "keywords": [],
@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@alpinejs/focus": "^3.15.12",
-    "alpinejs": "^3.15.12"
+    "alpinejs": "^3.15.12",
+    "swiper": "^14.0.6"
   }
 }

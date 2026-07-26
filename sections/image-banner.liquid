@@ -1,171 +1,277 @@
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
 
-{%- if section.settings.image_height == 'adapt' and section.settings.image != blank -%}
-  {%- style -%}
-    @media screen and (max-width: 749px) {
-      #Banner-{{ section.id }}::before,
-      #Banner-{{ section.id }} .banner__media::before,
-      #Banner-{{ section.id }}:not(.banner--mobile-bottom) .banner__content::before {
-        padding-bottom: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;
-        content: '';
-        display: block;
-      }
-    }
+{% style %}
+.image-banner__swiper {
+  position: relative;
+}
+.image-banner__placeholder {
+  max-height: 72rem;
+}
+.image-banner__slide {
+  position: relative;
+  width: 100%;
+}
+.image-banner__media {
+  position: relative;
+  overflow: hidden;
+}
+.image-banner__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.image-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,{{ section.settings.image_overlay_opacity | divided_by: 100 }});
+  pointer-events: none;
+}
+.banner-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  padding: 2rem;
+  z-index: 2;
+  text-align: center;
+}
+.banner-content h2 {
+  margin: 0 0 1rem;
+}
+.banner-content p {
+  max-width: 60rem;
+  margin: 0 0 1.5rem;
+}
+.image-banner__link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.swiper-pagination-bullet {
+  background: #fff;
+}
+.image-banner__swiper .swiper-button-next,
+.image-banner__swiper .swiper-button-prev {
+  color:#fff;
+}
+.banner-carousel-toggle {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 10;
+  background: rgba(0,0,0,0.45);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.banner-carousel-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+{% endstyle %}
 
-    @media screen and (min-width: 750px) {
-      #Banner-{{ section.id }}::before,
-      #Banner-{{ section.id }} .banner__media::before {
-        padding-bottom: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;
-        content: '';
-        display: block;
-      }
-    }
-  {%- endstyle -%}
-{%- endif -%}
+{% assign section_id = section.id %}
+{% assign slide_count = section.blocks.size %}
 
-{%- style -%}
-  #Banner-{{ section.id }}::after {
-    opacity: {{ section.settings.image_overlay_opacity | divided_by: 100.0 }};
-  }
-{%- endstyle -%}
-
-{%- liquid
-  assign full_width = '100vw'
-  assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
-
-  if section.settings.image_behavior == 'ambient'
-    assign half_width = '60vw'
-    assign full_width = '120vw'
-    assign stacked_sizes = '(min-width: 750px) 60vw, 120vw'
-    assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
-  elsif section.settings.image_behavior == 'fixed' or section.settings.image_behavior == 'zoom-in'
-    assign half_width = '100vw'
-    assign stacked_sizes = '100vw'
-  else
-    assign half_width = '50vw'
-    assign stacked_sizes = '(min-width: 750px) 50vw, 100vw'
-  endif
-  assign fetch_priority = 'auto'
-  if section.index == 1
-    assign fetch_priority = 'high'
-  endif
--%}
-
-<div
-  id="Banner-{{ section.id }}"
-  class="banner banner--content-align-{{ section.settings.desktop_content_alignment }} banner--content-align-mobile-{{ section.settings.mobile_content_alignment }} banner--{{ section.settings.image_height }}{% if section.settings.stack_images_on_mobile and section.settings.image != blank and section.settings.image_2 != blank %} banner--stacked{% endif %}{% if section.settings.image_height == 'adapt' and section.settings.image != blank %} banner--adapt{% endif %}{% if section.settings.show_text_below %} banner--mobile-bottom{%- endif -%}{% if section.settings.show_text_box == false %} banner--desktop-transparent{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
->
-  {%- if section.settings.image != blank -%}
-    <div class="banner__media media{% if section.settings.image == blank and section.settings.image_2 == blank %} placeholder{% endif %}{% if section.settings.image_2 != blank %} banner__media-half{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {%- liquid
-        assign image_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio
-        if section.settings.image_2 != blank
-          assign image_class = 'banner__media-image-half'
-        endif
-        if section.settings.image_2 != blank and section.settings.stack_images_on_mobile
-          assign sizes = stacked_sizes
-        elsif section.settings.image_2 != blank
-          assign sizes = half_width
-        else
-          assign sizes = full_width
-        endif
-      -%}
-      {{
-        section.settings.image
-        | image_url: width: 3840
-        | image_tag:
-          width: section.settings.image.width,
-          height: image_height,
-          class: image_class,
-          sizes: sizes,
-          widths: widths,
-          fetchpriority: fetch_priority
-      }}
-    </div>
-  {%- elsif section.settings.image_2 == blank -%}
-    <div class="banner__media media{% if section.settings.image == blank and section.settings.image_2 == blank %} placeholder{% endif %}{% if section.settings.image_2 != blank %} banner__media-half{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-    </div>
-  {%- endif -%}
-  {%- if section.settings.image_2 != blank -%}
-    <div class="banner__media media{% if section.settings.image != blank %} banner__media-half{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {%- liquid
-        assign image_height_2 = section.settings.image_2.width | divided_by: section.settings.image_2.aspect_ratio
-        if section.settings.image != blank
-          assign image_class_2 = 'banner__media-image-half'
-        endif
-        if section.settings.image != blank and section.settings.stack_images_on_mobile
-          assign sizes = stacked_sizes
-        elsif section.settings.image_2 != blank
-          assign sizes = half_width
-        else
-          assign sizes = full_width
-        endif
-      -%}
-      {{
-        section.settings.image_2
-        | image_url: width: 3840
-        | image_tag:
-          width: section.settings.image_2.width,
-          height: image_height_2,
-          class: image_class_2,
-          sizes: sizes,
-          widths: widths,
-          fetchpriority: fetch_priority
-      }}
-    </div>
-  {%- endif -%}
-  <div class="banner__content banner__content--{{ section.settings.desktop_content_position }} page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-    <div class="banner__box content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient">
-      {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          {%- when 'heading' -%}
-            <h2
-              class="banner__heading inline-richtext {{ block.settings.heading_size }}"
-              {{ block.shopify_attributes }}
+<div class="section image-banner-section" data-section-id="{{ section_id }}">
+  <div
+    class="image-banner__swiper swiper"
+    id="swiper-{{ section_id }}"
+    aria-roledescription="carousel"
+    aria-label="横幅图片轮播"
+    {% if slide_count > 1 and request.design_mode == false %}
+    x-data="bannerCarousel({
+      sectionId: '{{ section_id }}',
+      loop: {{ section.settings.loop }},
+      autoplayEnabled: {{ section.settings.autoplay }},
+      autoplayDelay: {{ section.settings.autoplay_delay }},
+      transitionSpeed: {{ section.settings.transition_speed }}
+    })"
+    x-init="initSwiper()"
+    @mouseenter="onMouseEnter()"
+    @mouseleave="onMouseLeave()"
+    {% endif %}
+  >
+    <div class="swiper-wrapper" aria-live="polite">
+      {% for block in section.blocks %}
+        <div class="image-banner__slide swiper-slide" {{ block.shopify_attributes }}>
+          {% if block.settings.link != blank %}
+            <a
+              href="{{ block.settings.link }}"
+              {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+              class="image-banner__link"
             >
-              {{ block.settings.heading }}
-            </h2>
-          {%- when 'text' -%}
-            <div class="banner__text rte {{ block.settings.text_style }}" {{ block.shopify_attributes }}>
-              <p>{{ block.settings.text }}</p>
-            </div>
-          {%- when 'buttons' -%}
-            <div
-              class="banner__buttons{% if block.settings.button_label_1 != blank and block.settings.button_label_2 != blank %} banner__buttons--multiple{% endif %}"
-              {{ block.shopify_attributes }}
+          {% else %}
+            <span
+              role="link"
+              aria-disabled="true"
+              tabindex="-1"
+              class="image-banner__link"
             >
-              {%- if block.settings.button_label_1 != blank -%}
-                <a
-                  {% if block.settings.button_link_1 == blank %}
-                    role="link" aria-disabled="true"
-                  {% else %}
-                    href="{{ block.settings.button_link_1 }}"
-                  {% endif %}
-                  class="button{% if block.settings.button_style_secondary_1 %} button--secondary{% else %} button--primary{% endif %}"
-                >
-                  {{- block.settings.button_label_1 | escape -}}
-                </a>
-              {%- endif -%}
-              {%- if block.settings.button_label_2 != blank -%}
-                <a
-                  {% if block.settings.button_link_2 == blank %}
-                    role="link" aria-disabled="true"
-                  {% else %}
-                    href="{{ block.settings.button_link_2 }}"
-                  {% endif %}
-                  class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
-                >
-                  {{- block.settings.button_label_2 | escape -}}
-                </a>
-              {%- endif -%}
+          {% endif %}
+
+          <div class="image-banner__media">
+            {% assign desktop_img = block.settings.image %}
+            {% assign mobile_img = block.settings.image_mobile | default: desktop_img %}
+            {% if section.index == 1 %}
+              {% assign img_loading = "eager" %}
+            {% else %}
+              {% assign img_loading = "lazy" %}
+            {% endif %}
+          
+            {% assign alt_text = "" %}
+            {% if desktop_img != blank %}
+              {% assign alt_text = desktop_img.alt | default: block.settings.title | escape %}
+            {% endif %}
+          
+            {% if desktop_img != blank %}
+              <picture>
+                {% if block.settings.image_mobile != blank %}
+                  <source media="(max-width: 749px)" srcset="{{ mobile_img | image_url: width: 1080 }}">
+                {% endif %}
+                {{ desktop_img | image_url: width: 1920 | image_tag: loading: img_loading, alt: alt_text }}
+              </picture>
+            {% endif %}
+            <div class="image-banner__overlay"> </div>
+          </div>
+
+          {% if block.settings.title != blank or block.settings.text != blank or block.settings.button_text != blank %}
+            <div class="banner-content">
+              {% if block.settings.title != blank %}<h2>{{ block.settings.title }}</h2>{% endif %}
+              {% if block.settings.text != blank %}<p>{{ block.settings.text }}</p>{% endif %}
+              {% if block.settings.button_text != blank %}
+                <span class="button">
+                  {{ block.settings.button_text }}
+                </span>
+              {% endif %}
             </div>
-        {%- endcase -%}
-      {%- endfor -%}
+          {% endif %}
+
+          {% if block.settings.link != blank %}</a>{% else %}</span>{% endif %}
+        </div>
+      {% endfor %}
     </div>
+
+    {% if section.settings.show_arrows %}
+      <div class="swiper-button-prev" @click="slidePrev()"> </div>
+      <div class="swiper-button-next" @click="slideNext()"> </div>
+    {% endif %}
+    {% if section.settings.show_pagination %}
+      <div class="swiper-pagination"></div>
+    {% endif %}
+
+    {% if section.settings.autoplay %}
+      <button
+        class="banner-carousel-toggle"
+        aria-label="暂停横幅轮播"
+        @click="toggleAutoplay()"
+        x-ref="toggleBtn"
+      >
+        <span x-text="autoplayRunning ? '暂停' : '播放'"></span>
+      </button>
+    {% endif %}
   </div>
 </div>
 
+{% if slide_count > 1 and request.design_mode == false %}
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('bannerCarousel', (options) => ({
+    swiperInstance: null,
+    autoplayRunning: false,
+    motionReduce: window.matchMedia('(prefers-reduced-motion: reduce)'),
+    canAutoPlay: false,
+
+    initSwiper() {
+      const swiperEl = document.getElementById(`swiper-${options.sectionId}`);
+      this.canAutoPlay = options.autoplayEnabled && !this.motionReduce.matches;
+
+      this.swiperInstance = new Swiper(swiperEl, {
+        modules: [
+          window.SwiperModules.Navigation,
+          window.SwiperModules.Pagination,
+          window.SwiperModules.Autoplay, 
+          window.SwiperModules.A11y
+        ],
+        loop: options.loop,
+        autoplay: this.canAutoPlay ? {
+          delay: options.autoplayDelay,
+          disableOnInteraction: true,
+          pauseOnMouseEnter: false
+        } : false,
+        speed: options.transitionSpeed,
+        grabCursor: true,
+        slidesPerView: 1,
+        watchSlidesProgress: true,
+        keyboard: {
+          enabled: true,
+          onlyInViewport: true
+        },
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true
+        },
+        navigation: {
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        },
+        a11y: {
+          containerMessage: "横幅图片轮播",
+          prevSlideMessage: "上一张幻灯片",
+          nextSlideMessage: "下一张幻灯片",
+          paginationBulletMessage: "跳转到第{{index}}张幻灯片"
+        }
+      });
+
+      this.autoplayRunning = this.swiperInstance.autoplay?.running;
+
+      this.motionReduce.addEventListener('change', () => {
+        if(this.motionReduce.matches) {
+          this.swiperInstance.autoplay.stop();
+        }
+        this.autoplayRunning = this.swiperInstance.autoplay?.running;
+      })
+    },
+
+    slidePrev() {
+      this.swiperInstance.slidePrev();
+    },
+    slideNext() {
+      this.swiperInstance.slideNext();
+    },
+    onMouseEnter() {
+      if(this.swiperInstance?.autoplay) this.swiperInstance.autoplay.pause();
+    },
+    onMouseLeave() {
+      if(this.canAutoPlay && this.swiperInstance?.autoplay) this.swiperInstance.autoplay.resume();
+    },
+    toggleAutoplay() {
+      if(this.swiperInstance.autoplay?.running) {
+        this.swiperInstance.autoplay.stop();
+      } else {
+        this.swiperInstance.autoplay.start();
+      }
+      this.autoplayRunning = this.swiperInstance.autoplay?.running;
+      if(this.$refs.toggleBtn) {
+        this.$refs.toggleBtn.setAttribute('aria-label', this.autoplayRunning ? '暂停横幅轮播' : '播放横幅轮播');
+      }
+    }
+  }))
+})
+</script>
+{% endif %}
+
+{% if slide_count == 0 %}
+  <div class="tw:relative image-banner__placeholder">
+    {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+  </div>
+{% endif %}
 {% schema %}
 {
   "name": "t:sections.image-banner.name",
@@ -176,329 +282,105 @@
   },
   "settings": [
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "t:sections.image-banner.settings.image.label"
-    },
-    {
-      "type": "image_picker",
-      "id": "image_2",
-      "label": "t:sections.image-banner.settings.image_2.label"
-    },
-    {
       "type": "range",
       "id": "image_overlay_opacity",
       "min": 0,
       "max": 100,
-      "step": 10,
-      "unit": "%",
-      "label": "t:sections.image-banner.settings.image_overlay_opacity.label",
-      "default": 0
-    },
-    {
-      "type": "select",
-      "id": "image_height",
-      "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.image-banner.settings.image_height.options__1.label"
-        },
-        {
-          "value": "small",
-          "label": "t:sections.image-banner.settings.image_height.options__2.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.image-banner.settings.image_height.options__3.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.image-banner.settings.image_height.options__4.label"
-        }
-      ],
-      "default": "medium",
-      "label": "t:sections.image-banner.settings.image_height.label"
-    },
-    {
-      "type": "select",
-      "id": "image_behavior",
-      "options": [
-        {
-          "value": "none",
-          "label": "t:sections.all.animation.image_behavior.options__1.label"
-        },
-        {
-          "value": "ambient",
-          "label": "t:sections.all.animation.image_behavior.options__2.label"
-        },
-        {
-          "value": "fixed",
-          "label": "t:sections.all.animation.image_behavior.options__3.label"
-        },
-        {
-          "value": "zoom-in",
-          "label": "t:sections.all.animation.image_behavior.options__4.label"
-        }
-      ],
-      "default": "none",
-      "label": "t:sections.all.animation.image_behavior.label"
+      "step": 5,
+      "default": 20,
+      "label": "遮罩透明度(%)"
     },
     {
       "type": "header",
-      "content": "t:sections.image-banner.settings.content.content"
-    },
-    {
-      "type": "select",
-      "id": "desktop_content_position",
-      "options": [
-        {
-          "value": "top-left",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__1.label"
-        },
-        {
-          "value": "top-center",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__2.label"
-        },
-        {
-          "value": "top-right",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__3.label"
-        },
-        {
-          "value": "middle-left",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__4.label"
-        },
-        {
-          "value": "middle-center",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__5.label"
-        },
-        {
-          "value": "middle-right",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__6.label"
-        },
-        {
-          "value": "bottom-left",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__7.label"
-        },
-        {
-          "value": "bottom-center",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__8.label"
-        },
-        {
-          "value": "bottom-right",
-          "label": "t:sections.image-banner.settings.desktop_content_position.options__9.label"
-        }
-      ],
-      "default": "middle-center",
-      "label": "t:sections.image-banner.settings.desktop_content_position.label"
-    },
-    {
-      "type": "select",
-      "id": "desktop_content_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-banner.settings.desktop_content_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-banner.settings.desktop_content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-banner.settings.desktop_content_alignment.options__3.label"
-        }
-      ],
-      "default": "center",
-      "label": "t:sections.image-banner.settings.desktop_content_alignment.label"
+      "content": "轮播参数设置"
     },
     {
       "type": "checkbox",
-      "id": "show_text_box",
-      "default": true,
-      "label": "t:sections.image-banner.settings.show_text_box.label"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.image-banner.settings.mobile.content"
+      "id": "loop",
+      "label": "循环播放",
+      "default": true
     },
     {
       "type": "checkbox",
-      "id": "stack_images_on_mobile",
-      "default": true,
-      "label": "t:sections.image-banner.settings.stack_images_on_mobile.label"
-    },    
+      "id": "autoplay",
+      "label": "自动播放（自动生成暂停按钮）",
+      "default": true
+    },
     {
-      "type": "select",
-      "id": "mobile_content_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-banner.settings.mobile_content_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-banner.settings.mobile_content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-banner.settings.mobile_content_alignment.options__3.label"
-        }
-      ],
-      "default": "center",
-      "label": "t:sections.image-banner.settings.mobile_content_alignment.label"
+      "type": "number",
+      "id": "autoplay_delay",
+      "label": "自动播放间隔(毫秒)",
+      "default": 5000
+    },
+    {
+      "type": "number",
+      "id": "transition_speed",
+      "label": "切换动画时长(毫秒)",
+      "default": 600
     },
     {
       "type": "checkbox",
-      "id": "show_text_below",
-      "default": true,
-      "label": "t:sections.image-banner.settings.show_text_below.label"
-    }
+      "id": "show_arrows",
+      "label": "显示左右切换箭头",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination",
+      "label": "显示分页圆点",
+      "default": true
+    },
+    
   ],
   "blocks": [
     {
-      "type": "heading",
-      "name": "t:sections.image-banner.blocks.heading.name",
-      "limit": 1,
+      "type": "slide",
+      "name": "幻灯片",
       "settings": [
         {
-          "type": "inline_richtext",
-          "id": "heading",
-          "default": "t:sections.image-banner.blocks.heading.settings.heading.default",
-          "label": "t:sections.image-banner.blocks.heading.settings.heading.label"
+          "type": "image_picker",
+          "id": "image",
+          "label": "桌面图片"
         },
         {
-          "type": "select",
-          "id": "heading_size",
-          "options": [
-            {
-              "value": "h2",
-              "label": "t:sections.all.heading_size.options__1.label"
-            },
-            {
-              "value": "h1",
-              "label": "t:sections.all.heading_size.options__2.label"
-            },
-            {
-              "value": "h0",
-              "label": "t:sections.all.heading_size.options__3.label"
-            },
-            {
-              "value": "hxl",
-              "label": "t:sections.all.heading_size.options__4.label"
-            },
-            {
-              "value": "hxxl",
-              "label": "t:sections.all.heading_size.options__5.label"
-            }
-          ],
-          "default": "h1",
-          "label": "t:sections.all.heading_size.label"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "name": "t:sections.image-banner.blocks.text.name",
-      "limit": 1,
-      "settings": [
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "移动端图片（可选）"
+        },
         {
-          "type": "inline_richtext",
+          "type": "text",
+          "id": "title",
+          "label": "幻灯片标题"
+        },
+        {
+          "type": "richtext",
           "id": "text",
-          "default": "t:sections.image-banner.blocks.text.settings.text.default",
-          "label": "t:sections.image-banner.blocks.text.settings.text.label"
-        },
-        {
-          "type": "select",
-          "id": "text_style",
-          "options": [
-            {
-              "value": "body",
-              "label": "t:sections.image-banner.blocks.text.settings.text_style.options__1.label"
-            },
-            {
-              "value": "subtitle",
-              "label": "t:sections.image-banner.blocks.text.settings.text_style.options__2.label"
-            },
-            {
-              "value": "caption-with-letter-spacing",
-              "label": "t:sections.image-banner.blocks.text.settings.text_style.options__3.label"
-            }
-          ],
-          "default": "body",
-          "label": "t:sections.image-banner.blocks.text.settings.text_style.label"
-        }
-      ]
-    },
-    {
-      "type": "buttons",
-      "name": "t:sections.image-banner.blocks.buttons.name",
-      "limit": 1,
-      "settings": [
-        {
-        "type": "header",
-        "content": "t:sections.image-banner.blocks.buttons.settings.header_1.content"
+          "label": "描述文字"
         },
         {
           "type": "text",
-          "id": "button_label_1",
-          "default": "t:sections.image-banner.blocks.buttons.settings.button_label_1.default",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_label_1.label",
-          "info": "t:sections.image-banner.blocks.buttons.settings.button_label_1.info"
+          "id": "button_text",
+          "label": "按钮文字"
         },
         {
           "type": "url",
-          "id": "button_link_1",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_link_1.label"
+          "id": "link",
+          "label": "跳转链接"
         },
         {
           "type": "checkbox",
-          "id": "button_style_secondary_1",
-          "default": false,
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_style_secondary_1.label"
-        },
-        {
-        "type": "header",
-        "content": "t:sections.image-banner.blocks.buttons.settings.header_2.content"
-        },
-        {
-          "type": "text",
-          "id": "button_label_2",
-          "default": "t:sections.image-banner.blocks.buttons.settings.button_label_2.default",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_label_2.label",
-          "info": "t:sections.image-banner.blocks.buttons.settings.button_label_2.info"
-        },
-        {
-          "type": "url",
-          "id": "button_link_2",
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_link_2.label"
-        },
-        {
-          "type": "checkbox",
-          "id": "button_style_secondary_2",
-          "default": false,
-          "label": "t:sections.image-banner.blocks.buttons.settings.button_style_secondary_2.label"
+          "id": "open_new_tab",
+          "label": "新标签页打开链接"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.image-banner.presets.name",
+      "name": "横幅图片轮播",
       "blocks": [
         {
-          "type": "heading"
-        },
-        {
-          "type": "text"
-        },
-        {
-          "type": "buttons"
+          "type": "slide"
         }
       ]
     }
