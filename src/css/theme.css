@@ -7,6 +7,10 @@
 /* Tailwind v4 导入语法，v3 @tailwind 语法已废弃 */
 @import 'tailwindcss' prefix(tw);
 
+[x-cloak] {
+  display: none;
+}
+
 /* 自定义主题（v4专属@theme，替代tailwind.config.js） */
 @theme {
   --color-shop-primary: #008060;
@@ -17,6 +21,6 @@
 /* 自定义组件 */
 @layer components {
   .btn-shop {
-    @apply tw:bg-[var(--color-shop-primary)] tw:text-white tw:px-6 tw:py-3 tw:rounded-lg;
+    @apply tw:bg-[var(--color-shop-primary)] tw:px-6 tw:py-3 tw:rounded-lg tw:text-white;
   }
 }

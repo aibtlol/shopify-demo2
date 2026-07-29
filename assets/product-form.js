@@ -17,7 +17,7 @@ if (!customElements.get('product-form')) {
         this.hideErrors = this.dataset.hideErrors === 'true';
       }
 
-      onSubmitHandler(evt) {
+      async onSubmitHandler(evt) {
         evt.preventDefault();
         if (this.submitButton.getAttribute('aria-disabled') === 'true') return;
 
@@ -35,7 +35,7 @@ if (!customElements.get('product-form')) {
         if (this.cart) {
           formData.append(
             'sections',
-            this.cart.getSectionsToRender().map((section) => section.id)
+            this.cart.getSectionsToRender().map((section) => section.id),
           );
           formData.append('sections_url', window.location.pathname);
           this.cart.setActiveElement(document.activeElement);
@@ -46,78 +46,89 @@ if (!customElements.get('product-form')) {
         const quantity = parseInt(formData.get('quantity')) || 1;
         const linesUpdateDeferred = this.createCartLinesUpdateEvent(variantId, quantity);
 
-        fetch(`${routes.cart_add_url}`, config)
-          .then((response) => response.json())
-          .then((response) => {
-            if (response.status) {
-              publish(PUB_SUB_EVENTS.cartError, {
-                source: 'product-form',
-                productVariantId: variantId,
-                errors: response.errors || response.description,
-                message: response.message,
-              });
-              this.handleErrorMessage(response.description);
-              this.dispatchCartErrorEvent(response.description || response.message, 'INVALID');
-              linesUpdateDeferred?.reject(new Error(response.description || response.message));
+        try {
+          await Alpine.store('cartActions').addItem(Number(variantId), Number(quantity));
+        } catch (error) {
+          console.error('❌ ~ onSubmitHandler ~ error:', error);
+        } finally {
+          this.submitButton.classList.remove('loading');
+          if (this.cart && this.cart.classList.contains('is-empty')) this.cart.classList.remove('is-empty');
+          if (!this.error) this.submitButton.removeAttribute('aria-disabled');
+          this.querySelector('.loading__spinner').classList.add('hidden');
+        }
 
-              const soldOutMessage = this.submitButton.querySelector('.sold-out-message');
-              if (!soldOutMessage) return;
-              this.submitButton.setAttribute('aria-disabled', true);
-              this.submitButtonText.classList.add('hidden');
-              soldOutMessage.classList.remove('hidden');
-              this.error = true;
-              return;
-            } else if (!this.cart) {
-              this.resolveCartLinesUpdate(linesUpdateDeferred);
-              window.location = window.routes.cart_url;
-              return;
-            }
+        // fetch(`${routes.cart_add_url}`, config)
+        //   .then((response) => response.json())
+        //   .then((response) => {
+        //     if (response.status) {
+        //       publish(PUB_SUB_EVENTS.cartError, {
+        //         source: 'product-form',
+        //         productVariantId: variantId,
+        //         errors: response.errors || response.description,
+        //         message: response.message,
+        //       });
+        //       this.handleErrorMessage(response.description);
+        //       this.dispatchCartErrorEvent(response.description || response.message, 'INVALID');
+        //       linesUpdateDeferred?.reject(new Error(response.description || response.message));
 
-            this.resolveCartLinesUpdate(linesUpdateDeferred);
+        //       const soldOutMessage = this.submitButton.querySelector('.sold-out-message');
+        //       if (!soldOutMessage) return;
+        //       this.submitButton.setAttribute('aria-disabled', true);
+        //       this.submitButtonText.classList.add('hidden');
+        //       soldOutMessage.classList.remove('hidden');
+        //       this.error = true;
+        //       return;
+        //     } else if (!this.cart) {
+        //       this.resolveCartLinesUpdate(linesUpdateDeferred);
+        //       window.location = window.routes.cart_url;
+        //       return;
+        //     }
 
-            const startMarker = CartPerformance.createStartingMarker('add:wait-for-subscribers');
-            if (!this.error)
-              publish(PUB_SUB_EVENTS.cartUpdate, {
-                source: 'product-form',
-                productVariantId: variantId,
-                cartData: response,
-              }).then(() => {
-                CartPerformance.measureFromMarker('add:wait-for-subscribers', startMarker);
-              });
-            this.error = false;
-            const quickAddModal = this.closest('quick-add-modal');
-            if (quickAddModal) {
-              document.body.addEventListener(
-                'modalClosed',
-                () => {
-                  setTimeout(() => {
-                    CartPerformance.measure("add:paint-updated-sections", () => {
-                      this.cart.renderContents(response);
-                    });
-                  });
-                },
-                { once: true }
-              );
-              quickAddModal.hide(true);
-            } else {
-              CartPerformance.measure("add:paint-updated-sections", () => {
-                this.cart.renderContents(response);
-              });
-            }
-          })
-          .catch((e) => {
-            console.error(e);
-            this.dispatchCartErrorEvent(e.message || 'Network error', 'SERVICE_UNAVAILABLE');
-            linesUpdateDeferred?.reject(e);
-          })
-          .finally(() => {
-            this.submitButton.classList.remove('loading');
-            if (this.cart && this.cart.classList.contains('is-empty')) this.cart.classList.remove('is-empty');
-            if (!this.error) this.submitButton.removeAttribute('aria-disabled');
-            this.querySelector('.loading__spinner').classList.add('hidden');
+        //     this.resolveCartLinesUpdate(linesUpdateDeferred);
 
-            CartPerformance.measureFromEvent("add:user-action", evt);
-          });
+        //     const startMarker = CartPerformance.createStartingMarker('add:wait-for-subscribers');
+        //     if (!this.error)
+        //       publish(PUB_SUB_EVENTS.cartUpdate, {
+        //         source: 'product-form',
+        //         productVariantId: variantId,
+        //         cartData: response,
+        //       }).then(() => {
+        //         CartPerformance.measureFromMarker('add:wait-for-subscribers', startMarker);
+        //       });
+        //     this.error = false;
+        //     const quickAddModal = this.closest('quick-add-modal');
+        //     if (quickAddModal) {
+        //       document.body.addEventListener(
+        //         'modalClosed',
+        //         () => {
+        //           setTimeout(() => {
+        //             CartPerformance.measure("add:paint-updated-sections", () => {
+        //               this.cart.renderContents(response);
+        //             });
+        //           });
+        //         },
+        //         { once: true }
+        //       );
+        //       quickAddModal.hide(true);
+        //     } else {
+        //       CartPerformance.measure("add:paint-updated-sections", () => {
+        //         this.cart.renderContents(response);
+        //       });
+        //     }
+        //   })
+        //   .catch((e) => {
+        //     console.error(e);
+        //     this.dispatchCartErrorEvent(e.message || 'Network error', 'SERVICE_UNAVAILABLE');
+        //     linesUpdateDeferred?.reject(e);
+        //   })
+        //   .finally(() => {
+        //     this.submitButton.classList.remove('loading');
+        //     if (this.cart && this.cart.classList.contains('is-empty')) this.cart.classList.remove('is-empty');
+        //     if (!this.error) this.submitButton.removeAttribute('aria-disabled');
+        //     this.querySelector('.loading__spinner').classList.add('hidden');
+
+        //     CartPerformance.measureFromEvent("add:user-action", evt);
+        //   });
       }
 
       handleErrorMessage(errorMessage = false) {
@@ -156,7 +167,7 @@ if (!customElements.get('product-form')) {
             context: 'product',
             lines: [{ merchandiseId: variantId, quantity }],
             promise: deferred.promise,
-          })
+          }),
         );
         return deferred;
       }
@@ -166,9 +177,10 @@ if (!customElements.get('product-form')) {
         const { CartLinesUpdateEvent } = window.StandardEvents || {};
         if (!CartLinesUpdateEvent) return;
 
-        const pendingCartDataPromise = typeof CartItems !== 'undefined'
-          ? CartItems.fetchCartData()
-          : fetch(`${routes.cart_url}.json`).then((response) => response.json());
+        const pendingCartDataPromise =
+          typeof CartItems !== 'undefined'
+            ? CartItems.fetchCartData()
+            : fetch(`${routes.cart_url}.json`).then((response) => response.json());
 
         pendingCartDataPromise
           .then((cart) => {
@@ -187,6 +199,6 @@ if (!customElements.get('product-form')) {
       get variantIdInput() {
         return this.form.querySelector('[name=id]');
       }
-    }
+    },
   );
 }

@@ -15,9 +15,9 @@
         "slide_U6nx7c": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/green-and-white-marbled-coloring.jpg",
-            "title": "slide 1",
-            "text": "<p>slide 1 text</p>",
+            "image": "shopify://shop_images/banner-1_ec0efcdd-0ca0-4449-a3cb-01b4d2fcce16.jpg",
+            "title": "Elevate Your Living Space",
+            "text": "",
             "button_text": "shop",
             "link": "shopify://collections",
             "open_new_tab": false
@@ -26,10 +26,10 @@
         "slide_eAtwxn": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/Main.jpg",
-            "title": "slide 2",
-            "text": "<p>slide 2 content2</p>",
-            "button_text": "button 2",
+            "image": "shopify://shop_images/banner-0.webp",
+            "title": "Elevate Your Living Space",
+            "text": "",
+            "button_text": "Shop",
             "link": "shopify://collections",
             "open_new_tab": false
           }

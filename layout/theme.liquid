@@ -335,6 +335,7 @@
       {%- if settings.cart_type == 'drawer' -%}
         {%- render 'cart-drawer' -%}
       {%- endif -%}
+     
   
       {% sections 'header-group' %}
   
@@ -407,6 +408,8 @@
       {%- if settings.cart_type == 'drawer' -%}
         <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
       {%- endif -%}
-    </body>
+      
+
+  </body>
   </html>
   

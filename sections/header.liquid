@@ -293,11 +293,9 @@
         {% endif %}
         <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
         {%- if cart != empty -%}
-          <div class="cart-count-bubble">
-            {%- if cart.item_count < 100 -%}
-              <span aria-hidden="true">{{ cart.item_count }}</span>
-            {%- endif -%}
-            <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+          <div class="cart-count-bubble" x-data>
+            <span aria-hidden="true" x-show="$store.cart.count < 100" x-text="$store.cart.count" ></span>
+            <span class="visually-hidden" x-text="$store.cart.count > 1 ? `${$store.cart.count} items` : `${$store.cart.count} item`"></span>
           </div>
         {%- endif -%}
       </a>
@@ -305,12 +303,15 @@
   </header>
 </{{ header_tag }}>
 
-{%- if settings.cart_type == 'notification' -%}
+{% comment %} {%- if settings.cart_type == 'notification' -%}
   {%- render 'cart-notification',
     color_scheme: section.settings.color_scheme,
     desktop_menu_type: section.settings.menu_type_desktop
   -%}
-{%- endif -%}
+{%- endif -%} {% endcomment %}
+ {% if settings.cart_type == 'notification' %}
+  {% render 'cart-notify' %}
+ {% endif %}
 
 {% javascript %}
   class StickyHeader extends HTMLElement {

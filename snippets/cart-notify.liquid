@@ -1,0 +1,81 @@
+{% comment %} snippets/cart-notification.liquid {% endcomment %}
+<div
+  x-data
+  x-cloak
+  class="cart-notification-container"
+  :class="{open: $store.cartNotify.show}"
+>
+  <div class="m-cart-notification">
+    <button @click="$store.cartNotify.close()" class="notification-close">×</button>
+    <h4>Added to cart</h4>
+    <div class="notification-item">
+      <img :src="$store.cartNotify.item.image" alt="" width="80" height="auto">
+      <div>
+        <p x-text="$store.cartNotify.item.title"></p>
+        <p>Quantity: <span x-text="$store.cartNotify.item.quantity"></span></p>
+      </div>
+    </div>
+    <div class="tw:sm:flex-row tw:flex-col notification-buttons">
+      <button @click="$store.cartNotify.close()">Continue Shopping</button>
+      <a href="{{ routes.cart_url }}" @click="$store.cartNotify.close()">View Cart</a>
+    </div>
+  </div>
+</div>
+
+<style>
+.cart-notification-container{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: grid;
+  place-items: center;
+  z-index:9999;
+  opacity:0;
+  pointer-events:none;
+  transition: opacity 0.2s ease;
+}
+.cart-notification-container.open{
+  opacity:1;
+  pointer-events:auto;
+}
+.m-cart-notification{
+  background:#fff;
+  padding:24px;
+  width: min(90%,420px);
+  border-radius:8px;
+  position:relative;
+}
+.notification-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  border:none;
+  background:transparent;
+  font-size:20px;
+  cursor:pointer;
+}
+.notification-item{
+  display:flex;
+  gap:16px;
+  margin:16px 0;
+  align-items:center;
+}
+.notification-buttons{
+  display:flex;
+  gap:12px;
+  margin-top:20px;
+}
+.notification-buttons button,
+.notification-buttons a{
+  flex:1;
+  text-align:center;
+  padding:10px;
+  border:1px solid #000;
+  text-decoration:none;
+  cursor:pointer;
+}
+.notification-buttons a{
+  background:#000;
+  color:#fff;
+}
+</style>

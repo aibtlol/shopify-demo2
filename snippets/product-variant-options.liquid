@@ -82,6 +82,7 @@
     %}
   {%- elsif picker_type == 'button' -%}
     <input
+      
       type="radio"
       id="{{ input_id }}"
       name="{{ input_name | escape }}"
@@ -95,14 +96,15 @@
       {% endif %}
       {{ input_dataset }}
     >
-    <label for="{{ input_id }}">
-      {{ value -}}
+    <label for="{{ input_id }}" x-data {%if option_disabled %} class="tw:opacity-40 tw:pointer-events-none" {% endif %}>
+      {{ value -}} 
       {{ label_unavailable }}
     </label>
   {%- elsif picker_type == 'dropdown' or picker_type == 'swatch_dropdown' -%}
     <option
       id="{{ input_id }}"
       value="{{ escaped_value }}"
+      {%if option_disabled %} class="tw:opacity-40 tw:pointer-events-none" disabled{% endif %}
       {% if value.selected %}
         selected="selected"
       {% endif %}

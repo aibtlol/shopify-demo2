@@ -39,6 +39,11 @@
   z-index: 2;
   text-align: center;
 }
+@media screen and (max-width: 720px) {
+  .banner-content {
+    display: none;
+  }
+}
 .banner-content h2 {
   margin: 0 0 1rem;
 }
@@ -60,6 +65,8 @@
 }
 .banner-carousel-toggle {
   position: absolute;
+  width: 7.3rem;
+  box-sizing: border-box;
   bottom: 16px;
   right: 16px;
   z-index: 10;
@@ -142,15 +149,15 @@
           </div>
 
           {% if block.settings.title != blank or block.settings.text != blank or block.settings.button_text != blank %}
-            <div class="banner-content">
-              {% if block.settings.title != blank %}<h2>{{ block.settings.title }}</h2>{% endif %}
-              {% if block.settings.text != blank %}<p>{{ block.settings.text }}</p>{% endif %}
-              {% if block.settings.button_text != blank %}
-                <span class="button">
-                  {{ block.settings.button_text }}
-                </span>
-              {% endif %}
-            </div>
+              <div class="banner-content">
+                {% if block.settings.title != blank %}<h2>{{ block.settings.title }}</h2>{% endif %}
+                {% if block.settings.text != blank %}<p>{{ block.settings.text }}</p>{% endif %}
+                {% if block.settings.button_text != blank %}
+                  <span class="tw:mt-[1.5rem] button">
+                    {{ block.settings.button_text }}
+                  </span>
+                {% endif %}
+              </div>
           {% endif %}
 
           {% if block.settings.link != blank %}</a>{% else %}</span>{% endif %}
@@ -173,7 +180,7 @@
         @click="toggleAutoplay()"
         x-ref="toggleBtn"
       >
-        <span x-text="autoplayRunning ? '暂停' : '播放'"></span>
+        <span x-text="autoplayRunning ? 'Pause' : 'Play'"></span>
       </button>
     {% endif %}
   </div>
