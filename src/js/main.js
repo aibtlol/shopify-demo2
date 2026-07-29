@@ -6,9 +6,9 @@ import focus from '@alpinejs/focus';
 
 import { Swiper } from 'swiper';
 import { Navigation, Pagination, Autoplay, A11y } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
+// import 'swiper/css';
+// import 'swiper/css/navigation';
+// import 'swiper/css/pagination';
 
 window.Swiper = Swiper;
 window.SwiperModules = {

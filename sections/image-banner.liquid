@@ -1,5 +1,7 @@
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
-
+{{- 'swiper.min.css' | asset_url | stylesheet_tag -}}
+{{- 'pagination.min.css' | asset_url | stylesheet_tag -}}
+{{- 'navigation.min.css' | asset_url | stylesheet_tag -}}
 {% style %}
 .image-banner__swiper {
   position: relative;
@@ -196,54 +198,57 @@ document.addEventListener('alpine:init', () => {
     canAutoPlay: false,
 
     initSwiper() {
-      const swiperEl = document.getElementById(`swiper-${options.sectionId}`);
-      this.canAutoPlay = options.autoplayEnabled && !this.motionReduce.matches;
+      this.$nextTick(() => {
+        const swiperEl = document.getElementById(`swiper-${options.sectionId}`);
+        this.canAutoPlay = options.autoplayEnabled && !this.motionReduce.matches;
 
-      this.swiperInstance = new Swiper(swiperEl, {
-        modules: [
-          window.SwiperModules.Navigation,
-          window.SwiperModules.Pagination,
-          window.SwiperModules.Autoplay, 
-          window.SwiperModules.A11y
-        ],
-        loop: options.loop,
-        autoplay: this.canAutoPlay ? {
-          delay: options.autoplayDelay,
-          disableOnInteraction: true,
-          pauseOnMouseEnter: false
-        } : false,
-        speed: options.transitionSpeed,
-        grabCursor: true,
-        slidesPerView: 1,
-        watchSlidesProgress: true,
-        keyboard: {
-          enabled: true,
-          onlyInViewport: true
-        },
-        pagination: {
-          el: '.swiper-pagination',
-          clickable: true
-        },
-        navigation: {
-          nextEl: ".swiper-button-next",
-          prevEl: ".swiper-button-prev",
-        },
-        a11y: {
-          containerMessage: "横幅图片轮播",
-          prevSlideMessage: "上一张幻灯片",
-          nextSlideMessage: "下一张幻灯片",
-          paginationBulletMessage: "跳转到第{{index}}张幻灯片"
-        }
-      });
+        this.swiperInstance = new Swiper(swiperEl, {
+          modules: [
+            window.SwiperModules.Navigation,
+            window.SwiperModules.Pagination,
+            window.SwiperModules.Autoplay, 
+            window.SwiperModules.A11y
+          ],
+          loop: options.loop,
+          autoplay: this.canAutoPlay ? {
+            delay: options.autoplayDelay,
+            disableOnInteraction: true,
+            pauseOnMouseEnter: false
+          } : false,
+          speed: options.transitionSpeed,
+          grabCursor: true,
+          slidesPerView: 1,
+          watchSlidesProgress: true,
+          keyboard: {
+            enabled: true,
+            onlyInViewport: true
+          },
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true
+          },
+          navigation: {
+            nextEl: ".swiper-button-next",
+            prevEl: ".swiper-button-prev",
+          },
+          a11y: {
+            containerMessage: "横幅图片轮播",
+            prevSlideMessage: "上一张幻灯片",
+            nextSlideMessage: "下一张幻灯片",
+            paginationBulletMessage: "跳转到第{{index}}张幻灯片"
+          }
+        });
 
-      this.autoplayRunning = this.swiperInstance.autoplay?.running;
-
-      this.motionReduce.addEventListener('change', () => {
-        if(this.motionReduce.matches) {
-          this.swiperInstance.autoplay.stop();
-        }
         this.autoplayRunning = this.swiperInstance.autoplay?.running;
+
+        this.motionReduce.addEventListener('change', () => {
+          if(this.motionReduce.matches) {
+            this.swiperInstance.autoplay.stop();
+          }
+          this.autoplayRunning = this.swiperInstance.autoplay?.running;
+        })
       })
+      
     },
 
     slidePrev() {
